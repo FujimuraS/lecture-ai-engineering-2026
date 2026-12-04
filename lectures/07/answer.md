@@ -4,20 +4,68 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：+ website_bucket_name        = (known after apply)
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-ab46fb90dab50ad83872abe956"
+- STEP 4 の `cloudfront_distribution_id`：E1JJUJK2DTN18S
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-04T14:03:14.221000+00:00 2026/12/04/[$LATEST]96fd106bd54f41e487a68472e9b2b851 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T14:03:15.560000+00:00 2026/12/04/[$LATEST]96fd106bd54f41e487a68472e9b2b851 Bedrock response: {"output": {"message": {"content": [{"text": "1 + 1 = 2 です。\n\n数学の基本的な加算法では、1 と 1 を足すと 2 になります。これは、数字や量の合計を表す基本的な演算です。この基本的な演算は、様々な数学的概念や応用問題の基礎となるものです。\n\nこの計算は、様々な状況で役立ちます。例えば、2 つのリンゴを 1 つの籠に入れて、合計何個のリンゴがあるかを知りたい場合や、2 つの数字を加算して結果を求める数学の問題などです。\n\n数学の基本を理解することは、より複雑な数学的概念や問題解決スキルを身につけるための基礎となります。この計算は、数学を学ぶ上で重要なステップの一つです。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 76, "outputTokens": 189, "totalTokens": 265, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T14:03:15.563000+00:00 2026/12/04/[$LATEST]96fd106bd54f41e487a68472e9b2b851 REPORT RequestId: bb12e66f-90dd-464b-8867-1c0c60d0a564       Duration: 1368.04 ms    Billed Duration: 1369 ms  Memory Size: 128 MB      Max Memory Used: 90 MB
 ```
 
 - 気づき・疑問：
@@ -26,11 +74,34 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- どこまで進んだか：基礎
+- やったこと：bedrockを使用したWEBアプリの公開
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：動作はBedrockによるチャット。入力トークン4、出力トークン21<br>公開範囲は自分のメールアドレスのみ。パブリックアクセスをすべて ブロック。<br>
+バケットポリシー<br>
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "DenyInsecureTransport",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::simplechat-tfstate-522977101208-us-east-1",
+                "arn:aws:s3:::simplechat-tfstate-522977101208-us-east-1/*"
+            ],
+            "Condition": {
+                "Bool": {
+                    "aws:SecureTransport": "false"
+                }
+            }
+        }
+    ]
+}
+<br>構成：S3, lambda, EC2, iam, cloudfront, apigateway, 
+<br>月額試算：コストは$0。当月予想コスト合計はデータ利用不可。<br>
+- AI ツールを使った箇所と、自分で確かめた範囲：AIは使用していません<br>
+- 気づき・疑問：細かい設定が重要で、AWS他クラウドサービスに慣れる必要がある。そうしないと容易に不正アクセスを招く。
 
 ### 実装 の記録
 
